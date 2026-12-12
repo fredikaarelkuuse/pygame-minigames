@@ -157,7 +157,7 @@ def kaotus(): #Kutsutakse välja kui mängija kaotab ja "jäätab" ekraani. Hilj
 while True: #Põhitsükkel
     ekraan.fill(helekollane)
 
-    if raskusaste != 0 and raskusaste % 10 == 0: #Iga kord kui mängija teenib 15 punkti läheb 1 suvaline takisuts keerulisemaks
+    if raskusaste == 10 and len(loositakistused) > 0: #Iga kord kui mängija teenib 10 punkti läheb 1 suvaline takisuts keerulisemaks
         loos = random.choice(loositakistused)
 
         takistused[loos].muutuv = True
