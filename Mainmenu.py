@@ -143,7 +143,7 @@ def MänguValik():
         #nupud
         #nimi ajutine
         gameselect("Aimtraining",width/2-300,height/2-125,None, game_aim)
-        gameselect("Game 2",width/2+50,height/2-125,None, game_flappy)
+        gameselect("Flappy",width/2+50,height/2-125,None, game_flappy)
         button("Tagasi",50,height - 100,100,50,YELLOW2,WHITE,YELLOW,True,TagasiMenyysse)
         
         #uuenda ekraanil toimuvat
