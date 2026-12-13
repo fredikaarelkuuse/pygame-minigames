@@ -125,7 +125,7 @@ class keeruline_takistus(takistus): #Keeruline takistus tähendab seda, et see l
                     self.x_algus -= kiirus
                     self.v_liikumine()
 
-def kaotus(skoor): #Kutsutakse välja kui mängija kaotab
+def kaotus(skoor): #Kutsutakse välja kui mängija kaotab (võtab sisendiks kogutud skoori)
         
         menüü = pygame.Surface((360, 240)) #https://shorturl.at/7yZOr
         menüü.set_alpha(230) #Salvestab läbipaistvuse väärtuse (pikslite värvid segatakse kokku)
@@ -152,20 +152,22 @@ def kaotus(skoor): #Kutsutakse välja kui mängija kaotab
                 if sündmus.type == pygame.QUIT:
                     pygame.quit()
                     sys.exit()
+
                 if sündmus.type == pygame.MOUSEBUTTONDOWN and sündmus.button == 1:
-
                     if korrata_nupp.collidepoint(hiire_pos):
-                        tiksu()
+                        tiksu() #Rekursioon (ärge käivitage mängu 500 korda järjest)
+                        return #Igale rekursioonile järgneb return, et me korraga kõigest väljuks
                     if välju_nupp.collidepoint(hiire_pos):
-                        pygame.quit()
-                        sys.exit()
+                        ekraan.fill(helekollane)
+                        return #Soov väljuda
 
-                if sündmus.type == pygame.KEYDOWN:
+                if sündmus.type == pygame.KEYDOWN: #Lisamugavuseks saab hiire asemel klahve vajutada
                     if sündmus.key == pygame.K_r:
                         tiksu()
-                    if sündmus.key ==pygame.K_q:
-                        pygame.quit()
-                        sys.exit()
+                        return
+                    if sündmus.key == pygame.K_q:
+                        ekraan.fill(helekollane)
+                        return
                     
             pygame.display.flip()
             FPS.tick(60) #60 kaadrit sekundis
@@ -252,10 +254,18 @@ def tiksu(): #Mängu põhfunktsioon algväärtustega
                 pygame.display.flip()
                 kaotus(skoor)
 
+                pygame.time.wait(100)
+                pygame.event.clear() #Muidu võib väljumiseks tehtud vajutus uuesti mängu viia
+                return #Väljuma tiksu mängust
+
         if mängija_pos[1] < 0 or mängija_pos[1] > pikkus - 20: #Kui mängija on ekraanilt väljas, siis ta kaotab
             pygame.draw.rect(ekraan, punane, mängija_pos)
             pygame.display.flip()
             kaotus(skoor)
+
+            pygame.time.wait(100)
+            pygame.event.clear() #Muidu võib väljumiseks tehtud vajutus uuesti mängu viia
+            return #Väljuma tiksu mängust
 
         #Sündmuste kontroll
         for sündmus in pygame.event.get():
@@ -272,4 +282,4 @@ def tiksu(): #Mängu põhfunktsioon algväärtustega
         pygame.display.flip() #Värskendab ekraani
         FPS.tick(60) #60 kaadrit sekundis
 
-tiksu()
+#tiksu()
