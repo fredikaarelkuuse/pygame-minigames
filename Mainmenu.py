@@ -3,7 +3,7 @@
 import pygame
 import sys
 from game1 import AimTraining
-#from mäng import mängi
+#from mäng import tiksu
 pygame.init()
 
 
@@ -90,7 +90,7 @@ def game_aim():
     AimTraining()
 def game_flappy():
     MänguValik = False
-    #mängi()
+    #tiksu()
 #Stardimenüü/peamenüü osa
 def Menüü():
     Menüü = True

@@ -7,20 +7,20 @@ import random
 pygame.init()
 
 helekollane = (255, 255, 224) #Defineerin RGB koodiga hetkel kasutatavad värvused
+kollane = (255, 255, 0)
 roheline = (0, 255, 0)
 punane = (255, 0, 0)
 sinine = (0, 0, 255)
 must = (0, 0, 0)
 hall = (192, 192, 192)
+tumehall = (169, 169, 169)
 
+ekraan = pygame.display.set_mode((960, 540))
+laius, pikkus = 960, 540
 
-ekraan = pygame.display.set_mode((960, 540)) #Objektide suurus vastavalt ekraani suurusele pole veel lisatud, aga on plaanis
-laius, pikkus = ekraan.get_size()
 pygame.display.set_caption("Mäng 2")
 
 FPS = pygame.time.Clock() #Määran funktsiooni, mis tagab mängukiiruse ühtluse
-
-skoor, raskusaste = 0, 0
 
 #Teksti loomine (see on game1.py kood)
 def CreateText(msg,font,fs,x,y,tc):
@@ -125,109 +125,151 @@ class keeruline_takistus(takistus): #Keeruline takistus tähendab seda, et see l
                     self.x_algus -= kiirus
                     self.v_liikumine()
 
+def kaotus(skoor): #Kutsutakse välja kui mängija kaotab
+        
+        menüü = pygame.Surface((360, 240)) #https://shorturl.at/7yZOr
+        menüü.set_alpha(230) #Salvestab läbipaistvuse väärtuse (pikslite värvid segatakse kokku)
+        menüü.fill(tumehall)
+        
+        ekraan.blit(menüü, (300, 120))
 
-#Takistused on paarikaupa (paaris (ka 0) on ülemised ja paaritud alumised)
-takistus0 = takistus(50, random.uniform(pikkus*0.2, pikkus*0.8), laius * 0.5, 0, 50 + laius * 0.5) 
-takistus1 = takistus(50, pikkus, laius * 0.5, takistus0.t_pikkus + 100)
+        while True:
+            hiire_pos = pygame.mouse.get_pos() #Salvestab hiire asukoha
 
-takistus2 = takistus(50, random.uniform(pikkus*0.2, pikkus*0.8), laius * 0.75, 0, 50 + laius * 0.75) 
-takistus3 = takistus(50, pikkus, laius * 0.75, takistus2.t_pikkus + 100)
+            CreateText("Mäng läbi!", "Verdana", 48, 480, 160, must)
+            CreateText("Skoor: " + str(skoor), "Verdana", 48, 480, 240, must)
 
-takistus4 = takistus(50, random.uniform(pikkus*0.2, pikkus*0.8), laius, 0, 50 + laius)
-takistus5 = takistus(50, pikkus, laius, takistus4.t_pikkus + 100)
+            korrata_nupp = pygame.Rect(320, 280, 140, 60)
+            välju_nupp = pygame.Rect(500, 280, 140, 60)
 
-takistus6 = takistus(50, random.uniform(pikkus*0.2, pikkus*0.8), laius * 1.25, 0, 50 + laius * 1.25)
-takistus7 = takistus(50, pikkus, laius * 1.25, takistus6.t_pikkus + 100)
+            pygame.draw.rect(ekraan, kollane if  korrata_nupp.collidepoint(hiire_pos) else sinine,  korrata_nupp)
+            pygame.draw.rect(ekraan, kollane if  välju_nupp.collidepoint(hiire_pos) else punane,  välju_nupp)
 
-takistused = [takistus0, takistus1, takistus2, takistus3, takistus4, takistus5, takistus6, takistus7]
-loositakistused = [0, 2, 4, 6] #Järjend, mida kasutakse hiljem juhuslikkuse jaoks
-#Järjendis ohutsoonid kirjutatakse pidevalt üle alad, kus mängija olla ei tohi (kaotab)
-ohutsoonid =[None, None, None, None, None, None, None, None]
+            CreateText("Korrata", "Verdana", 24, 390, 310, must)
+            CreateText("Välju", "Verdana", 24, 570, 310, must)
 
-mängija0 = mängija()
+            for sündmus in pygame.event.get():
+                if sündmus.type == pygame.QUIT:
+                    pygame.quit()
+                    sys.exit()
+                if sündmus.type == pygame.MOUSEBUTTONDOWN and sündmus.button == 1:
 
-def kaotus(): #Kutsutakse välja kui mängija kaotab ja "jäätab" ekraani. Hiljem peaks olema võimalik näha skoori ja uuesti alustada
-    while True:
+                    if korrata_nupp.collidepoint(hiire_pos):
+                        tiksu()
+                    if välju_nupp.collidepoint(hiire_pos):
+                        pygame.quit()
+                        sys.exit()
+
+                if sündmus.type == pygame.KEYDOWN:
+                    if sündmus.key == pygame.K_r:
+                        tiksu()
+                    if sündmus.key ==pygame.K_q:
+                        pygame.quit()
+                        sys.exit()
+                    
+            pygame.display.flip()
+            FPS.tick(60) #60 kaadrit sekundis
+
+def tiksu(): #Mängu põhfunktsioon algväärtustega
+
+    #Takistused on paarikaupa (paaris (ka 0) on ülemised ja paaritud alumised)
+    takistus0 = takistus(50, random.uniform(pikkus*0.2, pikkus*0.8), laius * 0.5, 0, 50 + laius * 0.5) 
+    takistus1 = takistus(50, pikkus, laius * 0.5, takistus0.t_pikkus + 100)
+
+    takistus2 = takistus(50, random.uniform(pikkus*0.2, pikkus*0.8), laius * 0.75, 0, 50 + laius * 0.75) 
+    takistus3 = takistus(50, pikkus, laius * 0.75, takistus2.t_pikkus + 100)
+
+    takistus4 = takistus(50, random.uniform(pikkus*0.2, pikkus*0.8), laius, 0, 50 + laius)
+    takistus5 = takistus(50, pikkus, laius, takistus4.t_pikkus + 100)
+
+    takistus6 = takistus(50, random.uniform(pikkus*0.2, pikkus*0.8), laius * 1.25, 0, 50 + laius * 1.25)
+    takistus7 = takistus(50, pikkus, laius * 1.25, takistus6.t_pikkus + 100)
+
+    takistused = [takistus0, takistus1, takistus2, takistus3, takistus4, takistus5, takistus6, takistus7]
+    loositakistused = [0, 2, 4, 6] #Järjend, mida kasutakse hiljem juhuslikkuse jaoks
+
+    #Järjendis ohutsoonid kirjutatakse pidevalt üle alad, kus mängija olla ei tohi (kaotab)
+    ohutsoonid =[None, None, None, None, None, None, None, None]
+
+    mängija0 = mängija()
+
+    skoor, raskusaste = 0, 0
+
+    while True: #Põhitsükkel
+        ekraan.fill(helekollane)
+
+        if raskusaste == 10 and len(loositakistused) > 0: #Iga kord kui mängija teenib 10 punkti läheb 1 suvaline takisuts keerulisemaks
+            loos = random.choice(loositakistused)
+
+            takistused[loos].muutuv = True
+            takistused[loos + 1].muutuv = True
+            loositakistused.remove(loos) #Eemaldame loosivõitnu takistuse, et ei tekiks kordust
+            raskusaste = 0
+
+        mängija0.mängija_liikumine() #Arvutused seoses mängija positsiooniga
+        #Siin lisatakse mängija y koordinaadile tema nihe.
+        mängija_pos = pygame.Rect(laius/5, pikkus/2 - mängija0.nihe, 20, 20) #Mängija ristküliku määramine.
+        pygame.draw.rect(ekraan, roheline, mängija_pos)
+
+        #Käib läbi iga takistuse
+        for objekt in takistused:
+
+            if takistused.index(objekt) % 2 == 0: #Paarisarvulised indeksid on seatud alati ülemiseks takistuseks
+                objekt.t_vasakule()
+                lõpp = objekt.t_pikkus #Vahe tekitamiseks on vaja ülemise takistuse lõppu
+
+                if objekt.x_skoor < mängija_pos[0]: #Kontrollime, kas mängija väärib punkti
+                    objekt.x_skoor = laius #Tõstame skoori x-i ekraani lõppu, et seda mitte mitu korda arvestada
+                    skoor += 1
+                    raskusaste += 1
+
+                if type(objekt) == keeruline_takistus: #Liikumise kooskõlastamiseks on vaja ülemise suunda
+                    suund = objekt.tõuseb
+
+            else: #Tegu on alumise takistusega
+
+                if type(objekt) == keeruline_takistus:
+                    objekt.t_vasakule_alumine(lõpp, suund)
+                else:
+                    objekt.t_vasakule_alumine(lõpp)
+
+            ristkülik = (objekt.x_algus, objekt.y_algus, objekt.t_laius, objekt.t_pikkus)
+
+            if type(objekt) == keeruline_takistus:
+                pygame.draw.rect(ekraan, must, ristkülik)
+            else:
+                pygame.draw.rect(ekraan, sinine, ristkülik)
+
+            ohutsoonid[takistused.index(objekt)] = (pygame.Rect(ristkülik))
+
+        CreateText("Skoor: " + str(skoor), "Verdana", 24, 60 + 6*len(str(skoor)), 10, hall) #Skoor kirjutatakse kõige peale (paremale nurka)
+
+        #Järjendist võetakse kõik ohutsoonid ja kontrollitakse, kas mängija neid puudutab
+        for oht in ohutsoonid:
+            if mängija_pos.colliderect(oht):
+                pygame.draw.rect(ekraan, punane, oht)
+                pygame.draw.rect(ekraan, roheline, mängija_pos)
+                pygame.display.flip()
+                kaotus(skoor)
+
+        if mängija_pos[1] < 0 or mängija_pos[1] > pikkus - 20: #Kui mängija on ekraanilt väljas, siis ta kaotab
+            pygame.draw.rect(ekraan, punane, mängija_pos)
+            pygame.display.flip()
+            kaotus(skoor)
+
+        #Sündmuste kontroll
         for sündmus in pygame.event.get():
             if sündmus.type == pygame.QUIT:
                 pygame.quit()
                 sys.exit()
+                
+            if sündmus.type == pygame.KEYDOWN:
+                if sündmus.key == pygame.K_SPACE: 
+                    mängija0.energia = 3 #Klahvivajutus annab kohe energiat, et lubada kiiremaid manöövreid
+                    mängija0.nihe += mängija0.energia
+                    mängija0.kukkumine = False #Mängija enam ei kuku
+                    
+        pygame.display.flip() #Värskendab ekraani
         FPS.tick(60) #60 kaadrit sekundis
 
-while True: #Põhitsükkel
-    ekraan.fill(helekollane)
-
-    if raskusaste == 10 and len(loositakistused) > 0: #Iga kord kui mängija teenib 10 punkti läheb 1 suvaline takisuts keerulisemaks
-        loos = random.choice(loositakistused)
-
-        takistused[loos].muutuv = True
-        takistused[loos + 1].muutuv = True
-        loositakistused.remove(loos) #Eemaldame loosivõitnu takistuse, et ei tekiks kordust
-        raskusaste = 0
-
-    mängija0.mängija_liikumine() #Arvutused seoses mängija positsiooniga
-    #Siin lisatakse mängija y koordinaadile tema nihe.
-    mängija_pos = pygame.Rect(laius/5, pikkus/2 - mängija0.nihe, 20, 20) #Mängija ristküliku määramine.
-    pygame.draw.rect(ekraan, roheline, mängija_pos)
-
-    #Käib läbi iga takistuse
-    for objekt in takistused:
-
-        if takistused.index(objekt) % 2 == 0: #Paarisarvulised indeksid on seatud alati ülemiseks takistuseks
-            objekt.t_vasakule()
-            lõpp = objekt.t_pikkus #Vahe tekitamiseks on vaja ülemise takistuse lõppu
-
-            if objekt.x_skoor < mängija_pos[0]: #Kontrollime, kas mängija väärib punkti
-                objekt.x_skoor = laius #Tõstame skoori x-i ekraani lõppu, et seda mitte mitu korda arvestada
-                skoor += 1
-                raskusaste += 1
-
-            if type(objekt) == keeruline_takistus: #Liikumise kooskõlastamiseks on vaja ülemise suunda
-                suund = objekt.tõuseb
-
-        else: #Tegu on alumise takistusega
-
-            if type(objekt) == keeruline_takistus:
-                objekt.t_vasakule_alumine(lõpp, suund)
-            else:
-                objekt.t_vasakule_alumine(lõpp)
-
-
-        ristkülik = (objekt.x_algus, objekt.y_algus, objekt.t_laius, objekt.t_pikkus)
-
-        if type(objekt) == keeruline_takistus:
-            pygame.draw.rect(ekraan, must, ristkülik)
-        else:
-            pygame.draw.rect(ekraan, sinine, ristkülik)
-
-        ohutsoonid[takistused.index(objekt)] = (pygame.Rect(ristkülik))
-
-    CreateText("Skoor: " + str(skoor), "Verdana", 24, 60 + 6*len(str(skoor)), 10, hall) #Skoor kirjutatakse kõige peale (paremale nurka)
-
-    #Järjendist võetakse kõik ohutsoonid ja kontrollitakse, kas mängija neid puudutab
-    for oht in ohutsoonid:
-        if mängija_pos.colliderect(oht):
-            pygame.draw.rect(ekraan, punane, oht)
-            pygame.draw.rect(ekraan, roheline, mängija_pos)
-            pygame.display.flip()
-            kaotus()
-
-    if mängija_pos[1] < 0 or mängija_pos[1] > pikkus - 20: #Kui mängija on ekraanilt väljas, siis ta kaotab
-        pygame.draw.rect(ekraan, punane, mängija_pos)
-        pygame.display.flip()
-        kaotus()
-
-    #Sündmuste kontroll
-    for sündmus in pygame.event.get():
-        if sündmus.type == pygame.QUIT:
-            pygame.quit()
-            sys.exit()
-            
-        if sündmus.type == pygame.KEYDOWN:
-            if sündmus.key == pygame.K_SPACE: 
-                mängija0.energia = 3 #Klahvivajutus annab kohe energiat, et lubada kiiremaid manöövreid
-                mängija0.nihe += mängija0.energia
-                mängija0.kukkumine = False #Mängija enam ei kuku
-                
-    pygame.display.flip() #Värskendab ekraani
-    FPS.tick(60) #60 kaadrit sekundis
+tiksu()
