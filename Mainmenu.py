@@ -8,7 +8,8 @@ pygame.init()
 FPS = pygame.time.Clock()
 
 #Värvikoodid
-RED = (255,0,0)
+RED = (255,0,50)
+DRED = (200,0,30)
 GREEN = (0,255,0)
 GREEN2 = (20,220,50)
 BLUE = (0,0,255)
@@ -27,7 +28,7 @@ def CreateText(msg,font,fs,x,y,tc):
     screen.blit(textSurf, textRect)
 
 #nupp
-def button(msg,x,y,w,h,c,tc,highlight,dt = False,tegevus = None):
+def button(msg,x,y,w,h,c,tc,highlight,dt = False,tegevus = None,m = None):
     mouse = pygame.mouse.get_pos()
     click = pygame.mouse.get_pressed()
     
@@ -35,10 +36,9 @@ def button(msg,x,y,w,h,c,tc,highlight,dt = False,tegevus = None):
     if x+w > mouse[0] > x and y+h > mouse[1] > y:
         pygame.draw.rect(screen, highlight, (x, y, w, h))
         
-        #kutsu funktsioon, kui lisatud
-        if click[0] == 1 and tegevus != None:
-            #seoses menüü toimimisega võib vajada ümbertegemist
-            tegevus()
+        if m != None and tegevus != None:
+            if x+w > m[0] > x and y+h > m[1] > y:
+                tegevus()
     else:
         pygame.draw.rect(screen, c, (x, y, w, h))
     
@@ -49,17 +49,16 @@ def button(msg,x,y,w,h,c,tc,highlight,dt = False,tegevus = None):
     CreateText(msg, "Verdana", 30, x+(w/2) ,y+(h/2) ,tc)
 
 #algne funktsioon mängu valimise nuppude jaoks
-def gameselect(name,x,y,img = None, tegevus = None):
+def gameselect(name,x,y,img = None, tegevus = None,m = None):
     mouse = pygame.mouse.get_pos()
     click = pygame.mouse.get_pressed()
     
-    #kas kursor on objekti kohal
     if x+250 > mouse[0] > x and y+250 > mouse[1] > y:
         pygame.draw.rect(screen, (200,0,200), (x, y, 250, 250))
         
-        #hiljem muuta
-        if click[0] == 1 and tegevus != None:
-            tegevus()
+        if m != None and tegevus != None:
+            if x+250 > m[0] > x and y+250 > m[1] > y:
+                tegevus()
     else:
         pygame.draw.rect(screen, (220,20,220), (x, y, 250, 250))
     
@@ -96,10 +95,12 @@ def Menüü():
     Menüü = True
 
     while Menüü:
-        
+        clickpos = None
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
                 running = False
+            elif event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
+                clickpos = event.pos
         
         #ekraani laius ja kõrgus
         width, height = screen.get_size()
@@ -112,10 +113,10 @@ def Menüü():
         mouse = pygame.mouse.get_pos()
         
         #nupud
-        button("Mängi",width/2-80,height/2-160,160,80,GREEN2,WHITE,GREEN,True,ValiMäng)
+        button("Mängi",width/2-80,height/2-160,160,80,GREEN2,WHITE,GREEN,True,ValiMäng,clickpos)
         #... nupuga midagi peale hakata
         button("...",width/2-80,height/2-40,160,80,YELLOW2,WHITE,YELLOW,True)
-        button("Välju",width/2-80,height/2+80,160,80,RED,WHITE,BLACK,True,Quit)
+        button("Välju",width/2-80,height/2+80,160,80,RED,WHITE,BLACK,True,Quit,clickpos)
         
         #uuenda ekraanil toimuvat
         pygame.display.update()
@@ -125,10 +126,12 @@ def MänguValik():
     MänguValik = True
 
     while MänguValik:
-        
+        clickpos = None
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
                 running = False
+            elif event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
+                clickpos = event.pos
         
         #ekraani laius ja kõrgus
         width, height = screen.get_size()
@@ -142,9 +145,9 @@ def MänguValik():
         
         #nupud
         #nimi ajutine
-        gameselect("Aimtraining",width/2-300,height/2-125,None, game_aim)
-        gameselect("Flappy",width/2+50,height/2-125,None, game_flappy)
-        button("Tagasi",50,height - 100,100,50,YELLOW2,WHITE,YELLOW,True,TagasiMenyysse)
+        gameselect("Aimtraining",width/2-300,height/2-125,None, game_aim,clickpos)
+        gameselect("Flappy",width/2+50,height/2-125,None, game_flappy,clickpos)
+        button("Tagasi",50,height - 100,100,50,YELLOW2,WHITE,YELLOW,True,TagasiMenyysse,clickpos)
         
         #uuenda ekraanil toimuvat
         pygame.display.update()

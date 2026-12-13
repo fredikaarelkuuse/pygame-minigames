@@ -5,10 +5,12 @@ import random
 
 screen = pygame.display.set_mode((1000, 800), pygame.RESIZABLE)
 score = 0
+lives = 3
 AimTraining = False
 
 #värvid
-RED = (255,0,0)
+RED = (255,0,50)
+DRED = (200,0,30)
 GREEN = (0,255,0)
 GREEN2 = (20,220,50)
 BLUE = (0,0,255)
@@ -17,12 +19,12 @@ YELLOW2 = (220,220,30)
 BLACK = (0,0,0)
 WHITE = (255,255,255)
 
+milestone1 = False
+milestone2 = False
+milestone3 = False
+
 #sihtmärgid
-targets = {
-    "easy1": {"Value": 1, "Speed": 0.2, "Size": [100,100], "Location": [-100,-100], "Color": GREEN2, "HCOLOR": GREEN},
-    "medium1": {"Value": 3, "Speed": 0.4, "Size": [76,76], "Location": [-100,-100], "Color": YELLOW2, "HCOLOR": YELLOW}
-,    "hard1": {"Value": 10, "Speed": 1, "Size": [20,20], "Location": [-100,-100], "Color": RED, "HCOLOR": BLACK},
-}
+targets = {}
 
 #teksti loomine
 def CreateText(msg,font,fs,x,y,tc):
@@ -33,16 +35,18 @@ def CreateText(msg,font,fs,x,y,tc):
     screen.blit(textSurf, textRect)
 
 #nupu loomine
-def button(msg,x,y,w,h,c,tc,highlight,dt = False,tegevus = None):
+def button(msg,x,y,w,h,c,tc,highlight,dt = False,tegevus = None,m = None):
     mouse = pygame.mouse.get_pos()
-    click = pygame.mouse.get_pressed()
+    #click = pygame.mouse.get_pressed()
     
-    #kas kursor on objekti kohal
     if x+w > mouse[0] > x and y+h > mouse[1] > y:
         pygame.draw.rect(screen, highlight, (x, y, w, h))
         
-        if click[0] == 1 and tegevus != None:
-            tegevus()
+        #if click[0] == 1 and tegevus != None:
+        #    tegevus()
+        if m != None and tegevus != None:
+            if x+w > m[0] > x and y+h > m[1] > y:
+                tegevus()
     else:
         pygame.draw.rect(screen, c, (x, y, w, h))
     
@@ -52,33 +56,46 @@ def button(msg,x,y,w,h,c,tc,highlight,dt = False,tegevus = None):
     CreateText(msg, "Verdana", 30, x+(w/2) ,y+(h/2) ,tc)
 
 #sihtmärgi joonistamine
-def item(x,y,w,h,color,hcolor,p):
+def item(x,y,w,h,color,hcolor,p,m = None):
     mouse = pygame.mouse.get_pos()
-    click = pygame.mouse.get_pressed()
     
     #kas kursor on objekti kohal
     if x+w > mouse[0] > x and y+h > mouse[1] > y:
         pygame.draw.rect(screen, hcolor, (x, y, w, h))
         
-        if click[0] == 1 and p != None:
-            reset_target(p)
+        if m != None and p != None:
+            if x+w > m[0] > x and y+h > m[1] > y:
+                reset_target(p)
     else:
         pygame.draw.rect(screen, color, (x, y, w, h))
 
 #sihtmärgi 'resetimine' kui sellele pihta saadakse
 def reset_target(t):
     global score
-    #punktid
+    global lives
+    offset = 0
+    
+    #punktid ja elud
     score += targets[t]["Value"]
+    if targets[t]["Lifesaver"] > 0:
+        lives += 1
+        #targets[t]["Speed"] = 0
+        offset = 2000
+    elif targets[t]["Lifesaver"] < 0:
+        lives -= 1
+        offset = 1000
+
     
     #targets[t]["Idle"] = True
-    targets[t]["Location"] = [random.randint(25, screen.get_size()[0] - 50),-targets[t]["Size"][1]]
+    targets[t]["Location"] = [random.randint(25, screen.get_size()[0] - 50),-targets[t]["Size"][1] - offset]
     
 pygame.init()
 #screen = pygame.display.set_mode((1000, 800), pygame.RESIZABLE)
 
 def backtomenu():
     global AimTraining
+    global targets
+    targets.clear()
     AimTraining = False
 
 #peafunktsioon
@@ -87,16 +104,33 @@ def AimTraining():
     AimTraining = True
     global targets
     global score
+    global lives
+    global milestone1
+    global milestone2
+    global milestone3
+    
+    score = 0
+    lives = 3
+    milestone1 = False
+    milestone2 = False
+    milestone3 = False
+    
+    targets["easy1"] = {"Value": 1, "Speed": 0.2, "Size": [100,100], "Location": [-100,-100], "Color": GREEN2, "HCOLOR": GREEN, "Lifesaver": 0}
+    targets["medium1"] = {"Value": 3, "Speed": 0.4, "Size": [76,76], "Location": [-100,-100], "Color": YELLOW2, "HCOLOR": YELLOW, "Lifesaver": 0}
+    targets["hard1"] = {"Value": 4, "Speed": 0.6, "Size": [20,20], "Location": [-100,-100], "Color": RED, "HCOLOR": BLACK, "Lifesaver": 0}
+
     
     #reseti sihtmärgid enne mängu
     for target in targets:
         reset_target(target)
     score = 0
     while AimTraining:
-        
+        clickpos = None
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
                 running = False
+            elif event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
+                clickpos = event.pos
         
         width, height = screen.get_size()
         #joonista taust
@@ -105,31 +139,52 @@ def AimTraining():
         #implementeerida miinuspunkti lisamine möödavajutuse eest
         
         #sihtmärgite haldus
-        for target in targets:
-            # legacy kood, hiljem eemaldada
-            #if targets[target]["Idle"]:
-                #test väärtused, hiljem muuta
-                #targets[target]["Location"] = [random.randint(25, width - 50),-targets[target]["Size"][1]]
-                #targets[target]["Idle"] = False
-            #else:
-            
-            targets[target]["Location"][1] += targets[target]["Speed"]
-            x, y = targets[target]["Location"]
-            w, h = targets[target]["Size"]
-            item(x, y, w, h,targets[target]["Color"],targets[target]["HCOLOR"],target)
-            if targets[target]["Location"][1] > height:
-                targets[target]["Location"] = [random.randint(25, width - 50),-50]
-                score -= 10
+        if lives > 0:
+            for target in targets:
+                # legacy kood, hiljem eemaldada
+                #if targets[target]["Idle"]:
+                    #test väärtused, hiljem muuta
+                    #targets[target]["Location"] = [random.randint(25, width - 50),-targets[target]["Size"][1]]
+                    #targets[target]["Idle"] = False
+                #else:
                 
-        
-        
+                targets[target]["Location"][1] += targets[target]["Speed"]
+                x, y = targets[target]["Location"]
+                w, h = targets[target]["Size"]
+                item(x, y, w, h,targets[target]["Color"],targets[target]["HCOLOR"],target,m=clickpos)
+                if targets[target]["Location"][1] > height:
+                    targets[target]["Location"] = [random.randint(25, width - 50),-50]
+                    score -= targets[target]["Value"] * 2
+                    lives -= 1
+                    
+            if milestone1 == False:
+                if score > 25:
+                    milestone1 = True
+                    targets["m1"] = {"Value": 2, "Speed": 0.4, "Size": [40,40], "Location": [random.randint(25, screen.get_size()[0] - 50),-100], "Color": YELLOW, "HCOLOR": BLACK, "Lifesaver": 0}
+            elif milestone2 == False:
+                if score > 75:
+                    milestone2 = True
+                    targets["h1"] = {"Value": 4, "Speed": 0.5, "Size": [30,30], "Location": [random.randint(25, screen.get_size()[0] - 50),-100], "Color": RED, "HCOLOR": BLACK, "Lifesaver": 0}
+                    targets["ls"] = {"Value": 0, "Speed": 0.5, "Size": [30,50], "Location": [random.randint(25, screen.get_size()[0] - 50),-1000], "Color": BLUE, "HCOLOR": BLACK, "Lifesaver": 1}
+
+            elif milestone3 == False:
+                if score > 200:
+                    milestone3 = True
+                    targets["h2"] = {"Value": 6, "Speed": 1, "Size": [40,40], "Location": [random.randint(25, screen.get_size()[0] - 50),-100], "Color": RED, "HCOLOR": BLACK, "Lifesaver": 0}
+                    targets["h3"] = {"Value": 4, "Speed": 0.6, "Size": [30,30], "Location": [random.randint(25, screen.get_size()[0] - 50),-100], "Color": RED, "HCOLOR": BLACK, "Lifesaver": 0}
+                    targets["d1"] = {"Value": 0, "Speed": 0.7, "Size": [50,50], "Location": [random.randint(25, screen.get_size()[0] - 50),-100], "Color": DRED, "HCOLOR": BLACK, "Lifesaver": -1}
+
+        else:
+            CreateText("Mäng läbi", "Verdana", 32, width/2,height/2-25 ,BLACK)
+            CreateText("Skoor: " + str(score), "Verdana", 32, width/2,height/2+25 ,BLACK)
         #hiir
         mouse = pygame.mouse.get_pos()
         
         #nupud ja menüüelemendid
         #skoori paiknemine ülevaadata, praegu ajutine fix
-        button("Tagasi",50,height - 100,100,50,YELLOW2,WHITE,YELLOW,True,backtomenu)
-        CreateText("Score: " + str(score), "Verdana", 24, 60 + 6*len(str(score)),10 ,BLACK)
+        button("Tagasi",50,height - 100,100,50,YELLOW2,WHITE,YELLOW,True,backtomenu,m=clickpos)
+        CreateText("Skoor: " + str(score), "Verdana", 24, 60 + 6*len(str(score)),10 ,BLACK)
+        CreateText("Elud: " + str(lives), "Verdana", 24, 60 + 6*len(str(lives)),30 ,BLACK)
         
         pygame.display.update()
 #AimTraining()
