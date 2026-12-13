@@ -3,9 +3,9 @@
 import pygame
 import sys
 from game1 import AimTraining
-#from mäng import tiksu
+from mäng import tiksu
 pygame.init()
-
+FPS = pygame.time.Clock()
 
 #Värvikoodid
 RED = (255,0,0)
@@ -70,7 +70,7 @@ def gameselect(name,x,y,img = None, tegevus = None):
 
 #kas pygame.init() asukohal on vahet?
 #pygame.init()
-screen = pygame.display.set_mode((1000, 800), pygame.RESIZABLE)
+screen = pygame.display.set_mode((960, 540))
 
 #funktsioon 'mängi' nupu jaoks
 def ValiMäng():
@@ -79,18 +79,18 @@ def ValiMäng():
 #funktsioon 'tagasi' nupu jaoks
 def TagasiMenyysse():
     Menüü()
-    MänguValik = False
+
 #sule mäng
 def Quit():
     pygame.quit()
     sys.exit()
     
 def game_aim():
-    MänguValik = False
     AimTraining()
+
 def game_flappy():
-    MänguValik = False
-    #tiksu()
+    tiksu()
+
 #Stardimenüü/peamenüü osa
 def Menüü():
     Menüü = True
@@ -148,4 +148,5 @@ def MänguValik():
         
         #uuenda ekraanil toimuvat
         pygame.display.update()
+        FPS.tick(60)
 Menüü()
