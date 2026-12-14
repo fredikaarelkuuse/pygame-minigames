@@ -147,7 +147,7 @@ def MänguValik():
         #nimi ajutine
         gameselect("Aimtraining",width/2-300,height/2-125,None, game_aim,clickpos)
         gameselect("Flappy",width/2+50,height/2-125,None, game_flappy,clickpos)
-        button("Tagasi",50,height - 100,100,50,YELLOW2,WHITE,YELLOW,True,TagasiMenyysse,clickpos)
+        button("Tagasi",25,height - 75,100,50,YELLOW2,WHITE,YELLOW,True,TagasiMenyysse,clickpos)
         
         #uuenda ekraanil toimuvat
         pygame.display.update()

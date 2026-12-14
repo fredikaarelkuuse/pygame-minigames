@@ -2,11 +2,22 @@
 # Autorid: Mihkel Põldvere, Fredi Kaarel Kuuse
 import pygame
 import random
+import sys, os
 
 screen = pygame.display.set_mode((1000, 800), pygame.RESIZABLE)
 score = 0
 lives = 3
 AimTraining = False
+
+#pilt
+def resource_path(relative_path):
+    if hasattr(sys, 'frozen'):
+        return os.path.join(sys._MEIPASS, relative_path)
+    return os.path.join(relative_path)
+
+#pildid
+jook_p = pygame.image.load(resource_path('health1.png'))
+trahv_p = pygame.image.load(resource_path('fine1.png'))
 
 #värvid
 RED = (255,0,50)
@@ -56,18 +67,24 @@ def button(msg,x,y,w,h,c,tc,highlight,dt = False,tegevus = None,m = None):
     CreateText(msg, "Verdana", 30, x+(w/2) ,y+(h/2) ,tc)
 
 #sihtmärgi joonistamine
-def item(x,y,w,h,color,hcolor,p,m = None):
+def item(x,y,w,h,color,hcolor,p,m = None,image=None):
     mouse = pygame.mouse.get_pos()
     
     #kas kursor on objekti kohal
     if x+w > mouse[0] > x and y+h > mouse[1] > y:
-        pygame.draw.rect(screen, hcolor, (x, y, w, h))
+        if image != None:
+            screen.blit(image,(x, y))
+        else:
+            pygame.draw.rect(screen, hcolor, (x, y, w, h))
         
         if m != None and p != None:
             if x+w > m[0] > x and y+h > m[1] > y:
                 reset_target(p)
     else:
-        pygame.draw.rect(screen, color, (x, y, w, h))
+        if image != None:
+            screen.blit(image,(x, y))
+        else:
+            pygame.draw.rect(screen, color, (x, y, w, h))
 
 #sihtmärgi 'resetimine' kui sellele pihta saadakse
 def reset_target(t):
@@ -115,9 +132,9 @@ def AimTraining():
     milestone2 = False
     milestone3 = False
     
-    targets["easy1"] = {"Value": 1, "Speed": 0.2, "Size": [100,100], "Location": [-100,-100], "Color": GREEN2, "HCOLOR": GREEN, "Lifesaver": 0}
-    targets["medium1"] = {"Value": 3, "Speed": 0.4, "Size": [76,76], "Location": [-100,-100], "Color": YELLOW2, "HCOLOR": YELLOW, "Lifesaver": 0}
-    targets["hard1"] = {"Value": 4, "Speed": 0.6, "Size": [20,20], "Location": [-100,-100], "Color": RED, "HCOLOR": BLACK, "Lifesaver": 0}
+    targets["easy1"] = {"Value": 1, "Speed": 0.2, "Size": [100,100], "Location": [-100,-100], "Color": GREEN2, "HCOLOR": GREEN, "Lifesaver": 0, "Type": "easy"}
+    targets["medium1"] = {"Value": 3, "Speed": 0.4, "Size": [76,76], "Location": [-100,-100], "Color": YELLOW2, "HCOLOR": YELLOW, "Lifesaver": 0, "Type": "medium"}
+    targets["hard1"] = {"Value": 4, "Speed": 0.6, "Size": [20,20], "Location": [-100,-100], "Color": RED, "HCOLOR": BLACK, "Lifesaver": 0, "Type": "hard"}
 
     
     #reseti sihtmärgid enne mängu
@@ -151,7 +168,12 @@ def AimTraining():
                 targets[target]["Location"][1] += targets[target]["Speed"]
                 x, y = targets[target]["Location"]
                 w, h = targets[target]["Size"]
-                item(x, y, w, h,targets[target]["Color"],targets[target]["HCOLOR"],target,m=clickpos)
+                if targets[target]["Type"] == "health":
+                    item(x, y, w, h,targets[target]["Color"],targets[target]["HCOLOR"],target,m=clickpos,image=jook_p)
+                elif targets[target]["Type"] == "fine":
+                    item(x, y, w, h,targets[target]["Color"],targets[target]["HCOLOR"],target,m=clickpos,image=trahv_p)
+                else:
+                    item(x, y, w, h,targets[target]["Color"],targets[target]["HCOLOR"],target,m=clickpos)
                 if targets[target]["Location"][1] > height:
                     targets[target]["Location"] = [random.randint(25, width - 50),-50]
                     score -= targets[target]["Value"] * 2
@@ -160,19 +182,19 @@ def AimTraining():
             if milestone1 == False:
                 if score > 25:
                     milestone1 = True
-                    targets["m1"] = {"Value": 2, "Speed": 0.4, "Size": [40,40], "Location": [random.randint(25, screen.get_size()[0] - 50),-100], "Color": YELLOW, "HCOLOR": BLACK, "Lifesaver": 0}
+                    targets["m1"] = {"Value": 2, "Speed": 0.4, "Size": [40,40], "Location": [random.randint(25, screen.get_size()[0] - 50),-100], "Color": YELLOW, "HCOLOR": BLACK, "Lifesaver": 0, "Type": "medium"}
             elif milestone2 == False:
                 if score > 75:
                     milestone2 = True
-                    targets["h1"] = {"Value": 4, "Speed": 0.5, "Size": [30,30], "Location": [random.randint(25, screen.get_size()[0] - 50),-100], "Color": RED, "HCOLOR": BLACK, "Lifesaver": 0}
-                    targets["ls"] = {"Value": 0, "Speed": 0.5, "Size": [30,50], "Location": [random.randint(25, screen.get_size()[0] - 50),-1000], "Color": BLUE, "HCOLOR": BLACK, "Lifesaver": 1}
+                    targets["h1"] = {"Value": 4, "Speed": 0.5, "Size": [30,30], "Location": [random.randint(25, screen.get_size()[0] - 50),-100], "Color": RED, "HCOLOR": BLACK, "Lifesaver": 0, "Type": "hard"}
+                    targets["ls"] = {"Value": 0, "Speed": 0.5, "Size": [32,92], "Location": [random.randint(25, screen.get_size()[0] - 50),-1000], "Color": BLUE, "HCOLOR": BLACK, "Lifesaver": 1, "Type": "health"}
 
             elif milestone3 == False:
                 if score > 200:
                     milestone3 = True
-                    targets["h2"] = {"Value": 6, "Speed": 1, "Size": [40,40], "Location": [random.randint(25, screen.get_size()[0] - 50),-100], "Color": RED, "HCOLOR": BLACK, "Lifesaver": 0}
-                    targets["h3"] = {"Value": 4, "Speed": 0.6, "Size": [30,30], "Location": [random.randint(25, screen.get_size()[0] - 50),-100], "Color": RED, "HCOLOR": BLACK, "Lifesaver": 0}
-                    targets["d1"] = {"Value": 0, "Speed": 0.7, "Size": [50,50], "Location": [random.randint(25, screen.get_size()[0] - 50),-100], "Color": DRED, "HCOLOR": BLACK, "Lifesaver": -1}
+                    targets["h2"] = {"Value": 6, "Speed": 1, "Size": [40,40], "Location": [random.randint(25, screen.get_size()[0] - 50),-100], "Color": RED, "HCOLOR": BLACK, "Lifesaver": 0, "Type": "hard"}
+                    targets["h3"] = {"Value": 4, "Speed": 0.6, "Size": [30,30], "Location": [random.randint(25, screen.get_size()[0] - 50),-100], "Color": RED, "HCOLOR": BLACK, "Lifesaver": 0, "Type": "hard"}
+                    targets["d1"] = {"Value": 0, "Speed": 0.7, "Size": [44,56], "Location": [random.randint(25, screen.get_size()[0] - 50),-100], "Color": DRED, "HCOLOR": BLACK, "Lifesaver": -1, "Type": "fine"}
 
         else:
             CreateText("Mäng läbi", "Verdana", 32, width/2,height/2-25 ,BLACK)
@@ -182,7 +204,7 @@ def AimTraining():
         
         #nupud ja menüüelemendid
         #skoori paiknemine ülevaadata, praegu ajutine fix
-        button("Tagasi",50,height - 100,100,50,YELLOW2,WHITE,YELLOW,True,backtomenu,m=clickpos)
+        button("Tagasi",25,height - 75,100,50,YELLOW2,WHITE,YELLOW,True,backtomenu,m=clickpos)
         CreateText("Skoor: " + str(score), "Verdana", 24, 60 + 6*len(str(score)),10 ,BLACK)
         CreateText("Elud: " + str(lives), "Verdana", 24, 60 + 6*len(str(lives)),30 ,BLACK)
         
