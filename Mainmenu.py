@@ -3,6 +3,7 @@
 import pygame
 import sys
 from game1 import AimTraining
+from game1 import resource_path
 from mäng import tiksu
 pygame.init()
 FPS = pygame.time.Clock()
@@ -12,12 +13,15 @@ RED = (255,0,50)
 DRED = (200,0,30)
 GREEN = (0,255,0)
 GREEN2 = (20,220,50)
+PBLUE = (60,120,180)
 BLUE = (0,0,255)
 YELLOW = (255,255,0)
 YELLOW2 = (220,220,30)
 BLACK = (0,0,0)
 WHITE = (255,255,255)
 OFFWHITE = (210,210,210)
+GRAY = (180,180,180)
+DGRAY = (150,150,150)
 
 #teksti loomine
 def CreateText(msg,font,fs,x,y,tc):
@@ -65,6 +69,20 @@ def gameselect(name,x,y,img = None, tegevus = None,m = None):
     CreateText(name, "Verdana", 30, x+125 ,y-20 ,BLACK)
     if img == None:
         CreateText("Pilt", "Verdana", 30, x+125 ,y+125 ,WHITE)
+#info esimese mängu jaoks
+def hoverinfo(n,x,y,sw,sh, img = None):
+    mouse = pygame.mouse.get_pos()
+    
+    if x+50 > mouse[0] > x and y+50 > mouse[1] > y:
+        pygame.draw.rect(screen, PBLUE, (x, y, 50, 50))
+        pygame.draw.rect(screen, DGRAY, (sw/2-250, sh/2-175, 500, 275))
+        CreateText(n, "Verdana", 28, sw/2 ,sh/2-150 ,BLACK)
+        if img == None:
+            CreateText("Midagi läks valesti", "Verdana", 28, sw/2 ,sh/2-50 ,BLACK)
+    else:
+        pygame.draw.rect(screen, GRAY, (x, y, 50, 50))
+    
+    CreateText("?", "Verdana", 30, x+25 ,y+25 ,BLACK)
         
 
 #kas pygame.init() asukohal on vahet?
@@ -145,8 +163,10 @@ def MänguValik():
         
         #nupud
         #nimi ajutine
-        gameselect("Aimtraining",width/2-300,height/2-125,None, game_aim,clickpos)
-        gameselect("Flappy",width/2+50,height/2-125,None, game_flappy,clickpos)
+        gameselect("Täpsusmäng",width/2-300,height/2-125,None, game_aim,clickpos)
+        gameselect("Flappy tiksu",width/2+50,height/2-125,None, game_flappy,clickpos)
+        hoverinfo("Täpsusmäng",width/2-100,height/2+125,width,height)
+        hoverinfo("Flappy tiksu",width/2+250,height/2+125,width,height)
         button("Tagasi",25,height - 75,100,50,YELLOW2,WHITE,YELLOW,True,TagasiMenyysse,clickpos)
         
         #uuenda ekraanil toimuvat
