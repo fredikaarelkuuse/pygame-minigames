@@ -27,6 +27,8 @@ laius, pikkus = 960, 540
 pildid = [pygame.image.load(resource_path('sprites/tiksumäng/takistus_test1.png')).convert_alpha(), 
           pygame.image.load(resource_path('sprites/tiksumäng/takistus_test2.png')).convert_alpha()]
 
+pildid2 = [pygame.image.load(resource_path('sprites/tiksumäng/takistus_test3.png')).convert_alpha()]
+
 pygame.display.set_caption("Mäng 2")
 
 FPS = pygame.time.Clock() #Määran funktsiooni, mis tagab mängukiiruse ühtluse
@@ -76,6 +78,7 @@ class takistus:
             if self.muutuv:
                 self.__class__ = keeruline_takistus
                 self.tõuseb = True
+                self.max_tõus = random.randint(100, 150)
             else:
                 self.x_algus = laius
                 self.pilt = random.choice(pildid)
@@ -90,7 +93,6 @@ class takistus:
         if self.x_algus + 2 * self.t_laius <= self.t_laius:
             if self.muutuv:
                 self.__class__ = keeruline_takistus
-                self.tõuseb = True
             else:
                 self.x_algus = laius
                 self.pilt = random.choice(pildid)
@@ -101,17 +103,18 @@ class takistus:
 
 class keeruline_takistus(takistus): #Keeruline takistus tähendab seda, et see liigub ülesse ja alla
 
-    def __init__(self, t_laius, t_pikkus, x_algus,  y_algus, pilt, x_skoor=None, muutuv = False, tõuseb=True):
-        super().__init__(t_laius, t_pikkus, x_algus,  y_algus, pilt, x_skoor, muutuv)
-        self.tõuseb = tõuseb
+    def __init__(self, t_laius, t_pikkus, x_algus,  y_algus, pilt, x_skoor, tõuseb, max_tõus):
+        super().__init__(t_laius, t_pikkus, x_algus,  y_algus, pilt, x_skoor)
+        self.tõuseb = tõuseb #True/False, kas värav tõuseb
+        self.max_tõus = max_tõus #Kui palju ta maksimaalselt liigub (esimest korda on lihtsam ja siis pisut suurem vahemaa)
 
-    def v_liikumine(self, piir=0, v_kiirus=1): #Vertikaalne liikumine
+    def v_liikumine(self, v_kiirus=1, piir=0): #Vertikaalne liikumine
         if self.tõuseb: #Kui takistus tõuseb siis ülemine piir liigub kõrgemale
             self.y_algus -= v_kiirus
         else: #Juhul kui takistus enam ei tõuse, liigu ülemine piir tagasi alla
             self.y_algus += v_kiirus
         
-        if self.y_algus <= piir - 100: #Kui nihe on piisavalt suur siis tõusmine lakkab
+        if self.y_algus <= piir - self.max_tõus: #Kui nihe on piisavalt suur siis tõusmine lakkab
             self.tõuseb = False
         
         if self.y_algus >= piir: #Kui nihe on tagasi alguses, siis tõusmine algab
@@ -120,26 +123,31 @@ class keeruline_takistus(takistus): #Keeruline takistus tähendab seda, et see l
     def t_vasakule(self, kiirus=2):
         if self.x_algus + 2 * self.t_laius <= self.t_laius:
             self.x_algus = laius
+            self.pilt = random.choice(pildid2)
+            self.max_tõus = random.randint(100, 150)
+
             self.x_skoor = laius + self.t_laius
             self.y_algus = 0 #Taastame stardipositsiooni
-            self.t_pikkus = random.uniform(pikkus*0.2, pikkus*0.8)
+            self.t_pikkus = random.uniform(pikkus*0.30, pikkus*0.80)
         else:
             self.x_algus -= kiirus
             self.x_skoor -= kiirus
             self.v_liikumine()
 
-    def t_vasakule_alumine(self, eelneva_lõpp, eelneva_suund, kiirus=2): 
-                if self.x_algus + 2 * self.t_laius <= self.t_laius:
-                    self.x_algus = laius 
-                    self.y_algus = eelneva_lõpp + 100 #Arvestame juurde ülemise takistuse lõpu, et tekiks värav
-                else:
-                    self.tõuseb = eelneva_suund
-                    self.x_algus -= kiirus
-                    self.v_liikumine()
+    def t_vasakule_alumine(self, ülemise_lõpp, ülemise_suund, ülemise_max, kiirus=2): 
+        if self.x_algus + 2 * self.t_laius <= self.t_laius:
+            self.x_algus = laius
+            self.pilt = random.choice(pildid2) 
+            self.y_algus = ülemise_lõpp + 100 #Arvestame juurde ülemise takistuse lõpu, et tekiks värav
+        else:
+            self.tõuseb = ülemise_suund
+            self.max_tõus = ülemise_max
+            self.x_algus -= kiirus
+            self.v_liikumine()
 
 def kaotus(skoor): #Kutsutakse välja kui mängija kaotab (võtab sisendiks kogutud skoori)
         
-        menüü = pygame.Surface((360, 240)) #https://shorturl.at/7yZOr
+        menüü = pygame.Surface((360, 240))
         menüü.set_alpha(230) #Salvestab läbipaistvuse väärtuse (pikslite värvid segatakse kokku)
         menüü.fill(tumehall)
         
@@ -218,7 +226,7 @@ def tiksu(): #Mängu põhfunktsioon algväärtustega
             takistused[loos].muutuv = True
             takistused[loos + 1].muutuv = True
             loositakistused.remove(loos) #Eemaldame loosivõitnu takistuse, et ei tekiks kordust
-            raskusaste = 0
+            raskusaste = 0 #Hakkame lugema uue taseme poole
 
         mängija0.mängija_liikumine() #Arvutused seoses mängija positsiooniga
         #Siin lisatakse mängija y koordinaadile tema nihe.
@@ -230,9 +238,7 @@ def tiksu(): #Mängu põhfunktsioon algväärtustega
 
             if takistused.index(objekt) % 2 == 0: #Paarisarvulised indeksid on seatud alati ülemiseks takistuseks
                 objekt.t_vasakule()
-
-                sprite_alguspunkt = (objekt.x_algus, objekt.t_pikkus - pikkus) #Arvutan vertikaalse muudu
-
+                sprite_alguspunkt = (objekt.x_algus, objekt.t_pikkus - pikkus) #Arvutab vertikaalse muudu (kuhu tuleb pilt panna)
                 lõpp = objekt.t_pikkus #Vahe tekitamiseks on vaja ülemise takistuse lõppu
 
                 if objekt.x_skoor < mängija_pos[0]: #Kontrollime, kas mängija väärib punkti
@@ -240,24 +246,24 @@ def tiksu(): #Mängu põhfunktsioon algväärtustega
                     skoor += 1
                     raskusaste += 1
 
-                if type(objekt) == keeruline_takistus: #Liikumise kooskõlastamiseks on vaja ülemise suunda
+                if type(objekt) == keeruline_takistus: #Liikumise kooskõlastamiseks on vaja ülemise suunda ja juhuslikku maksimaalset tõusu
                     suund = objekt.tõuseb
+                    max = objekt.max_tõus
+                    sprite_alguspunkt = (objekt.x_algus, objekt.t_pikkus + objekt.y_algus - pikkus)
 
-            else: #Tegu on alumise takistusega
+            else: #Tegu on alumise takistusega ja kutsume nende funktsioonid välja lisainfoga ülemistelt
 
                 if type(objekt) == keeruline_takistus:
-                    objekt.t_vasakule_alumine(lõpp, suund)
+                    objekt.t_vasakule_alumine(lõpp, suund, max)
                 else:
                     objekt.t_vasakule_alumine(lõpp)
 
-                    sprite_alguspunkt = (objekt.x_algus, objekt.y_algus) #Arvutan vertikaalse muudu
+                sprite_alguspunkt = (objekt.x_algus, objekt.y_algus) #Arvutan vertikaalse muudu
+
+
+            ekraan.blit(objekt.pilt, sprite_alguspunkt)
 
             ristkülik = (objekt.x_algus, objekt.y_algus, objekt.t_laius, objekt.t_pikkus)
-
-            if type(objekt) == keeruline_takistus:
-                pygame.draw.rect(ekraan, must, ristkülik)
-            else:
-                ekraan.blit(objekt.pilt, sprite_alguspunkt)
 
             ohutsoonid[takistused.index(objekt)] = (pygame.Rect(ristkülik))
 
@@ -271,7 +277,7 @@ def tiksu(): #Mängu põhfunktsioon algväärtustega
                 pygame.display.flip()
                 kaotus(skoor)
 
-                pygame.time.wait(100)
+                pygame.time.wait(10)
                 pygame.event.clear() #Muidu võib väljumiseks tehtud vajutus uuesti mängu viia
                 return #Väljuma tiksu mängust
 
@@ -280,7 +286,7 @@ def tiksu(): #Mängu põhfunktsioon algväärtustega
             pygame.display.flip()
             kaotus(skoor)
 
-            pygame.time.wait(100)
+            pygame.time.wait(10)
             pygame.event.clear() #Muidu võib väljumiseks tehtud vajutus uuesti mängu viia
             return #Väljuma tiksu mängust
 
@@ -295,8 +301,13 @@ def tiksu(): #Mängu põhfunktsioon algväärtustega
                     mängija0.energia = 3 #Klahvivajutus annab kohe energiat, et lubada kiiremaid manöövreid
                     mängija0.nihe += mängija0.energia
                     mängija0.kukkumine = False #Mängija enam ei kuku
+
+            if sündmus.type == pygame.MOUSEBUTTONDOWN and sündmus.button == 1:
+                mängija0.energia = 3 #Klahvivajutus annab kohe energiat, et lubada kiiremaid manöövreid
+                mängija0.nihe += mängija0.energia
+                mängija0.kukkumine = False #Mängija enam ei kuku
                     
         pygame.display.flip() #Värskendab ekraani
         FPS.tick(60) #60 kaadrit sekundis
 
-tiksu()
+#tiksu()
