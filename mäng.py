@@ -2,6 +2,7 @@
 # Autorid: Fredi Kaarel Kuuse, Mihkel Põldvere
 import pygame
 import sys
+import os
 import random
 
 pygame.init()
@@ -15,8 +16,16 @@ must = (0, 0, 0)
 hall = (192, 192, 192)
 tumehall = (169, 169, 169)
 
+#pilt
+def resource_path(relative_path):
+    if hasattr(sys, 'frozen'):
+        return os.path.join(sys._MEIPASS, relative_path)
+    return os.path.join(relative_path)
+
 ekraan = pygame.display.set_mode((960, 540))
 laius, pikkus = 960, 540
+pildid = [pygame.image.load(resource_path('sprites/tiksumäng/takistus_test1.png')).convert_alpha(), 
+          pygame.image.load(resource_path('sprites/tiksumäng/takistus_test2.png')).convert_alpha()]
 
 pygame.display.set_caption("Mäng 2")
 
@@ -51,12 +60,13 @@ class mängija:
 
 class takistus:
 
-    def __init__(self, t_laius, t_pikkus, x_algus,  y_algus, x_skoor=None, muutuv = False):
+    def __init__(self, t_laius, t_pikkus, x_algus, y_algus, pilt, x_skoor=None, muutuv = False):
         self.t_laius = t_laius #Kui lai on takistus
         self.t_pikkus = t_pikkus #Kui pikk on takistus
 
         self.x_algus = x_algus #Vasak äär
         self.y_algus = y_algus #Ülemine äär
+        self.pilt = pilt #Sprite mis takistusele peale kuvatakse
         self.x_skoor = x_skoor #x-i väärtus, mille ületamisel saab mängija punkti
 
         self.muutuv = muutuv #Määrab, kas takistus võib muutuda keerulisemaks takistuseks
@@ -68,6 +78,7 @@ class takistus:
                 self.tõuseb = True
             else:
                 self.x_algus = laius
+                self.pilt = random.choice(pildid)
                 self.x_skoor = laius + self.t_laius
                 self.t_pikkus = random.uniform(pikkus*0.2, pikkus*0.8) #Ülemise osa pikkus valitakse suvaliselt
         else:
@@ -81,7 +92,8 @@ class takistus:
                 self.__class__ = keeruline_takistus
                 self.tõuseb = True
             else:
-                self.x_algus = laius 
+                self.x_algus = laius
+                self.pilt = random.choice(pildid)
                 self.y_algus = eelneva_lõpp + 100 #Arvestame juurde ülemise takistuse lõpu, et tekiks värav
         else:
             self.x_algus -= kiirus
@@ -89,8 +101,8 @@ class takistus:
 
 class keeruline_takistus(takistus): #Keeruline takistus tähendab seda, et see liigub ülesse ja alla
 
-    def __init__(self, t_laius, t_pikkus, x_algus,  y_algus, x_skoor=None, muutuv = False, tõuseb=True):
-        super().__init__(t_laius, t_pikkus, x_algus,  y_algus, x_skoor, muutuv)
+    def __init__(self, t_laius, t_pikkus, x_algus,  y_algus, pilt, x_skoor=None, muutuv = False, tõuseb=True):
+        super().__init__(t_laius, t_pikkus, x_algus,  y_algus, pilt, x_skoor, muutuv)
         self.tõuseb = tõuseb
 
     def v_liikumine(self, piir=0, v_kiirus=1): #Vertikaalne liikumine
@@ -175,17 +187,17 @@ def kaotus(skoor): #Kutsutakse välja kui mängija kaotab (võtab sisendiks kogu
 def tiksu(): #Mängu põhfunktsioon algväärtustega
 
     #Takistused on paarikaupa (paaris (ka 0) on ülemised ja paaritud alumised)
-    takistus0 = takistus(50, random.uniform(pikkus*0.2, pikkus*0.8), laius * 0.5, 0, 50 + laius * 0.5) 
-    takistus1 = takistus(50, pikkus, laius * 0.5, takistus0.t_pikkus + 100)
+    takistus0 = takistus(50, random.uniform(pikkus*0.2, pikkus*0.8), laius * 0.5, 0, random.choice(pildid), 50 + laius * 0.5) 
+    takistus1 = takistus(50, pikkus, laius * 0.5, takistus0.t_pikkus + 100, random.choice(pildid))
 
-    takistus2 = takistus(50, random.uniform(pikkus*0.2, pikkus*0.8), laius * 0.75, 0, 50 + laius * 0.75) 
-    takistus3 = takistus(50, pikkus, laius * 0.75, takistus2.t_pikkus + 100)
+    takistus2 = takistus(50, random.uniform(pikkus*0.2, pikkus*0.8), laius * 0.75, 0, random.choice(pildid), 50 + laius * 0.75) 
+    takistus3 = takistus(50, pikkus, laius * 0.75, takistus2.t_pikkus + 100, random.choice(pildid))
 
-    takistus4 = takistus(50, random.uniform(pikkus*0.2, pikkus*0.8), laius, 0, 50 + laius)
-    takistus5 = takistus(50, pikkus, laius, takistus4.t_pikkus + 100)
+    takistus4 = takistus(50, random.uniform(pikkus*0.2, pikkus*0.8), laius, 0, random.choice(pildid),50 + laius)
+    takistus5 = takistus(50, pikkus, laius, takistus4.t_pikkus + 100, random.choice(pildid))
 
-    takistus6 = takistus(50, random.uniform(pikkus*0.2, pikkus*0.8), laius * 1.25, 0, 50 + laius * 1.25)
-    takistus7 = takistus(50, pikkus, laius * 1.25, takistus6.t_pikkus + 100)
+    takistus6 = takistus(50, random.uniform(pikkus*0.2, pikkus*0.8), laius * 1.25, 0, random.choice(pildid), 50 + laius * 1.25)
+    takistus7 = takistus(50, pikkus, laius * 1.25, takistus6.t_pikkus + 100, random.choice(pildid))
 
     takistused = [takistus0, takistus1, takistus2, takistus3, takistus4, takistus5, takistus6, takistus7]
     loositakistused = [0, 2, 4, 6] #Järjend, mida kasutakse hiljem juhuslikkuse jaoks
@@ -218,6 +230,9 @@ def tiksu(): #Mängu põhfunktsioon algväärtustega
 
             if takistused.index(objekt) % 2 == 0: #Paarisarvulised indeksid on seatud alati ülemiseks takistuseks
                 objekt.t_vasakule()
+
+                sprite_alguspunkt = (objekt.x_algus, objekt.t_pikkus - pikkus) #Arvutan vertikaalse muudu
+
                 lõpp = objekt.t_pikkus #Vahe tekitamiseks on vaja ülemise takistuse lõppu
 
                 if objekt.x_skoor < mängija_pos[0]: #Kontrollime, kas mängija väärib punkti
@@ -235,12 +250,14 @@ def tiksu(): #Mängu põhfunktsioon algväärtustega
                 else:
                     objekt.t_vasakule_alumine(lõpp)
 
+                    sprite_alguspunkt = (objekt.x_algus, objekt.y_algus) #Arvutan vertikaalse muudu
+
             ristkülik = (objekt.x_algus, objekt.y_algus, objekt.t_laius, objekt.t_pikkus)
 
             if type(objekt) == keeruline_takistus:
                 pygame.draw.rect(ekraan, must, ristkülik)
             else:
-                pygame.draw.rect(ekraan, sinine, ristkülik)
+                ekraan.blit(objekt.pilt, sprite_alguspunkt)
 
             ohutsoonid[takistused.index(objekt)] = (pygame.Rect(ristkülik))
 
@@ -282,4 +299,4 @@ def tiksu(): #Mängu põhfunktsioon algväärtustega
         pygame.display.flip() #Värskendab ekraani
         FPS.tick(60) #60 kaadrit sekundis
 
-#tiksu()
+tiksu()
