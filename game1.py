@@ -234,6 +234,8 @@ def AimTraining():
                     targets[target]["Location"] = [random.randint(25, width - 50),-50]
                     if targets[target]["Lifesaver"] == 0:
                         score -= targets[target]["Value"] * 2
+                        if score < 0:
+                            score = 0
                         lives -= 1
             
             #sihtmärkide lisamine peale mingi tulemuse saavutamist
