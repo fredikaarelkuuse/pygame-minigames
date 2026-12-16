@@ -4,4 +4,4 @@ Fredi Kaarel Kuuse (kasutajanimi: fredikaarelkuuse) ja Mihkel Põldvere(kasutaja
 Meie projekti eesmärk on luua Pygame'i abil väike kogu lõbusaid mänge ning anda neile ülikooliga seotud stiil / temaatika.
 
 # Kasutusjuhend
-Mängude mängimiseks on vajalik Mainmenu.py, game1.py ja mäng.py. Menüüs liikumine on veel poolik. Menüü kasutamiseks käivitage Thonnys Mainmenu.py, sealt saab valida hetkel vaid ühe mängudest, ning mängust menüüsse tagasi veel ei saa. Teisi mängu mängimiseks käivitage mäng.py Thonnys.
+Mängude mängimiseks on vajalik Mainmenu.py, game1.py, mäng.py ning sprites kaust koos selle sisuga. Mängu mängimiseks tuleb VSCode-s või Thonnys paigaldada endale pygame plugin ning seejärel VSCode-s või Thonnys Mainmenu.py käivitada.
