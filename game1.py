@@ -8,7 +8,7 @@ import sys, os
 screen = pygame.display.set_mode((1000, 800), pygame.RESIZABLE)
 score = 0
 lives = 3
-AimTraining = False
+aimtraining = False
 fail = "rekordid.txt" #Rekordite fail
 
 #pilt
@@ -148,16 +148,16 @@ pygame.init()
 
 #tagasi menüüsse
 def backtomenu():
-    global AimTraining
+    global aimtraining
     global targets
     targets.clear()
-    AimTraining = False
+    aimtraining = False
 
 #peafunktsioon
 def AimTraining():
     #globaalsed muutujad
-    global AimTraining
-    AimTraining = True
+    global aimtraining
+    aimtraining = True
     global targets
     global score
     global lives
@@ -185,7 +185,7 @@ def AimTraining():
     for target in targets:
         reset_target(target)
     score = 0
-    while AimTraining:
+    while aimtraining:
         clickpos = None
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
