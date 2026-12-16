@@ -1,7 +1,7 @@
 # pygame-minigames
 
 Fredi Kaarel Kuuse (kasutajanimi: fredikaarelkuuse) ja Mihkel Põldvere(kasutajanimed: MihkelP100 ja fresh480) programmeerimise projekt.  
-Meie projekti eesmärk on luua Pygame'i abil väike kogu lõbusaid mänge ning anda neile ülikooliga seotud stiil / temaatika.
+Meie projekti eesmärk on luua Pygame'i abil kaks lõbusat minimängu ning anda neile ülikooliga seotud stiil / temaatika.
 Tehisaru antud programmide juures kasutatud ei ole.
 
 # Kasutusjuhend
