@@ -41,7 +41,6 @@ def CreateText(msg,font,fs,x,y,tc):
 #nupp
 def button(msg,x,y,w,h,c,tc,highlight,dt = False,tegevus = None,m = None):
     mouse = pygame.mouse.get_pos()
-    click = pygame.mouse.get_pressed()
     
     #kas kursor on objekti kohal
     if x+w > mouse[0] > x and y+h > mouse[1] > y:
@@ -62,7 +61,6 @@ def button(msg,x,y,w,h,c,tc,highlight,dt = False,tegevus = None,m = None):
 #algne funktsioon mängu valimise nuppude jaoks
 def gameselect(name,x,y,img = None, tegevus = None,m = None):
     mouse = pygame.mouse.get_pos()
-    click = pygame.mouse.get_pressed()
     
     if x+250 > mouse[0] > x and y+250 > mouse[1] > y:
         pygame.draw.rect(screen, GREEN2, (x, y, 250, 250))
@@ -129,7 +127,8 @@ def Menüü():
         clickpos = None
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
-                running = False
+                pygame.quit()
+                sys.exit()
             elif event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
                 clickpos = event.pos
         
@@ -144,10 +143,9 @@ def Menüü():
         mouse = pygame.mouse.get_pos()
         
         #nupud
-        button("Mängi",width/2-80,height/2-160,160,80,GREEN2,WHITE,GREEN,True,ValiMäng,clickpos)
+        button("Mängi",width/2-80,height/2-80,160,80,GREEN2,WHITE,GREEN,True,ValiMäng,clickpos)
         #... nupuga midagi peale hakata
-        button("...",width/2-80,height/2-40,160,80,YELLOW2,WHITE,YELLOW,True)
-        button("Välju",width/2-80,height/2+80,160,80,RED,WHITE,BLACK,True,Quit,clickpos)
+        button("Välju",width/2-80,height/2+40,160,80,RED,WHITE,BLACK,True,Quit,clickpos)
         
         #uuenda ekraanil toimuvat
         pygame.display.update()
@@ -160,7 +158,8 @@ def MänguValik():
         clickpos = None
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
-                running = False
+                pygame.quit()
+                sys.exit()
             elif event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
                 clickpos = event.pos
         
@@ -170,9 +169,6 @@ def MänguValik():
         
         #joonista taust
         screen.fill(WHITE)
-        
-        #hiir
-        mouse = pygame.mouse.get_pos()
         
         #nupud
         gameselect("Tähtajad kukuvad",width/2-300,height/2-125,snap_1, game_aim,clickpos)

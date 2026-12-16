@@ -170,8 +170,8 @@ def AimTraining():
     milestone2 = False
     milestone3 = False
     
-    targets["easy1"] = {"Value": 5, "Speed": 0.2, "Size": [100,60], "Location": [-100,-100], "Color": GREEN2, "HCOLOR": GREEN, "Lifesaver": 0, "Type": "kodutöö"}
-    targets["medium1"] = {"Value": 3, "Speed": 0.4, "Size": [76,76], "Location": [-100,-100], "Color": YELLOW2, "HCOLOR": YELLOW, "Lifesaver": 0, "Type": "kt"}
+    targets["easy1"] = {"Value": 3, "Speed": 0.2, "Size": [100,60], "Location": [-100,-100], "Color": GREEN2, "HCOLOR": GREEN, "Lifesaver": 0, "Type": "kodutöö"}
+    targets["medium1"] = {"Value": 5, "Speed": 0.4, "Size": [76,76], "Location": [-100,-100], "Color": YELLOW2, "HCOLOR": YELLOW, "Lifesaver": 0, "Type": "kt"}
     targets["hard1"] = {"Value": 1, "Speed": 0.3, "Size": [16,16], "Location": [-100,-100], "Color": RED, "HCOLOR": BLACK, "Lifesaver": 1, "Type": "lisa"}
 
     
@@ -183,7 +183,8 @@ def AimTraining():
         clickpos = None
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
-                running = False
+                pygame.quit()
+                sys.exit()
             elif event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
                 clickpos = event.pos
         
@@ -231,21 +232,22 @@ def AimTraining():
             if milestone1 == False:
                 if score > 25:
                     milestone1 = True
-                    targets["m1"] = {"Value": 2, "Speed": 0.4, "Size": [100,60], "Location": [random.randint(25, screen.get_size()[0] - 50),-100], "Color": YELLOW, "HCOLOR": BLACK, "Lifesaver": 0, "Type": "kodutöö"}
+                    targets["m1"] = {"Value": 3, "Speed": 0.4, "Size": [100,60], "Location": [random.randint(25, screen.get_size()[0] - 50),-100], "Color": YELLOW, "HCOLOR": BLACK, "Lifesaver": 0, "Type": "kodutöö"}
             elif milestone2 == False:
                 if score > 75:
                     milestone2 = True
-                    targets["h1"] = {"Value": 4, "Speed": 0.5, "Size": [74,30], "Location": [random.randint(25, screen.get_size()[0] - 50),-100], "Color": RED, "HCOLOR": BLACK, "Lifesaver": 0, "Type": "projekt"}
+                    #targets["h1"] = {"Value": 4, "Speed": 0.5, "Size": [74,30], "Location": [random.randint(25, screen.get_size()[0] - 50),-100], "Color": RED, "HCOLOR": BLACK, "Lifesaver": 0, "Type": "projekt"}
+                    targets["h1"] = {"Value": 5, "Speed": 0.5, "Size": [76,76], "Location": [random.randint(25, screen.get_size()[0] - 50),-100], "Color": YELLOW, "HCOLOR": BLACK, "Lifesaver": 0, "Type": "kt"}
                     targets["ls"] = {"Value": 0, "Speed": 0.5, "Size": [32,92], "Location": [random.randint(25, screen.get_size()[0] - 50),-1000], "Color": BLUE, "HCOLOR": BLACK, "Lifesaver": 2, "Type": "health"}
             elif milestone3 == False:
                 if score > 150:
                     milestone3 = True
                     targets["m2"] = {"Value": 4, "Speed": 0.4, "Size": [76,76], "Location": [random.randint(25, screen.get_size()[0] - 50),-100], "Color": YELLOW, "HCOLOR": BLACK, "Lifesaver": 0, "Type": "kt"}
-                    targets["h3"] = {"Value": 4, "Speed": 0.6, "Size": [74,30], "Location": [random.randint(25, screen.get_size()[0] - 50),-100], "Color": RED, "HCOLOR": BLACK, "Lifesaver": 0, "Type": "projekt"}
+                    targets["h3"] = {"Value": 6, "Speed": 0.6, "Size": [74,30], "Location": [random.randint(25, screen.get_size()[0] - 50),-100], "Color": RED, "HCOLOR": BLACK, "Lifesaver": 0, "Type": "projekt"}
             elif milestone4 == False:
                 if score > 300:
                     milestone4 = True
-                    targets["h2"] = {"Value": 6, "Speed": 1, "Size": [80,80], "Location": [random.randint(25, screen.get_size()[0] - 50),-100], "Color": RED, "HCOLOR": BLACK, "Lifesaver": 0, "Type": "eksam"}
+                    targets["h2"] = {"Value": 8, "Speed": 1, "Size": [80,80], "Location": [random.randint(25, screen.get_size()[0] - 50),-100], "Color": RED, "HCOLOR": BLACK, "Lifesaver": 0, "Type": "eksam"}
                     targets["d1"] = {"Value": 0, "Speed": 0.7, "Size": [44,56], "Location": [random.randint(25, screen.get_size()[0] - 50),-100], "Color": DRED, "HCOLOR": BLACK, "Lifesaver": -1, "Type": "fine"}
 
         else:
