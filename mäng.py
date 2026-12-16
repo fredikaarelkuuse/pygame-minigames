@@ -36,6 +36,8 @@ aeglase_pildid = [pygame.image.load(resource_path('sprites/tiksumäng/aeglane_ta
 kiire_pildid = [pygame.image.load(resource_path('sprites/tiksumäng/kiire_takistus1.png')).convert_alpha(),
                    pygame.image.load(resource_path('sprites/tiksumäng/kiire_takistus2.png')).convert_alpha()]
 
+mängija_pilt = pygame.image.load(resource_path('sprites/tiksumäng/tiksu.png')).convert_alpha()
+
 pygame.display.set_caption("Tiksu Flappy")
 
 FPS = pygame.time.Clock() #Määran funktsiooni, mis tagab mängukiiruse ühtluse
@@ -141,7 +143,7 @@ class keeruline_takistus(takistus): #Keeruline takistus tähendab seda, et see l
             self.x_skoor = laius + self.t_laius
 
             self.y_algus = 0 #Taastame stardipositsiooni
-            self.t_pikkus = random.uniform(pikkus*0.30, pikkus*0.30) #Võtame ülemisele takistusele uue pikkuse
+            self.t_pikkus = random.uniform(pikkus*0.3, pikkus*0.8) #Võtame ülemisele takistusele uue pikkuse
 
             self.max_tõus = random.randint(75, 150) #Valib uue liikumisvahemiku
             self.v_kiirus = random.choice(kiirused) #Valib takistusele uue vertikaalse kiiruse
@@ -215,8 +217,8 @@ def kaotus(skoor): #Kutsutakse välja kui mängija kaotab (võtab sisendiks kogu
             pygame.draw.rect(ekraan, kollane if  korrata_nupp.collidepoint(hiire_pos) else sinine,  korrata_nupp)
             pygame.draw.rect(ekraan, kollane if  välju_nupp.collidepoint(hiire_pos) else punane,  välju_nupp)
 
-            CreateText("Korrata", "Verdana", 24, 390, 310, must)
-            CreateText("Välju", "Verdana", 24, 570, 310, must)
+            CreateText("Korrata (r)", "Verdana", 24, 390, 310, must)
+            CreateText("Välju (q)", "Verdana", 24, 570, 310, must)
 
             for sündmus in pygame.event.get():
                 if sündmus.type == pygame.QUIT:
@@ -282,7 +284,7 @@ def tiksu(): #Mängu põhfunktsioon algväärtustega
         mängija0.mängija_liikumine() #Arvutused seoses mängija positsiooniga
         #Siin lisatakse mängija y koordinaadile tema nihe.
         mängija_pos = pygame.Rect(laius/5, pikkus/2 - mängija0.nihe, 20, 20) #Mängija ristküliku määramine.
-        pygame.draw.rect(ekraan, roheline, mängija_pos)
+        ekraan.blit(mängija_pilt, (mängija_pos[0], mängija_pos[1]))
 
         #Käib läbi iga takistuse
         for objekt in takistused:
@@ -326,13 +328,13 @@ def tiksu(): #Mängu põhfunktsioon algväärtustega
 
             ohutsoonid[takistused.index(objekt)] = (pygame.Rect(ristkülik))
 
-        CreateText("Skoor: " + str(skoor), "Verdana", 24, 60 + 6*len(str(skoor)), 10, hall) #Skoor kirjutatakse kõige peale (paremale nurka)
+        CreateText("Skoor: " + str(skoor), "Verdana", 24, 60 + 6*len(str(skoor)), 10, must) #Skoor kirjutatakse kõige peale (paremale nurka)
 
         #Järjendist võetakse kõik ohutsoonid ja kontrollitakse, kas mängija neid puudutab
         for oht in ohutsoonid:
             if mängija_pos.colliderect(oht):
                 pygame.draw.rect(ekraan, punane, oht)
-                pygame.draw.rect(ekraan, roheline, mängija_pos)
+                ekraan.blit(mängija_pilt, (mängija_pos[0], mängija_pos[1]))
                 pygame.display.flip()
                 kaotus(skoor)
 

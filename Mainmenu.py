@@ -12,6 +12,9 @@ FPS = pygame.time.Clock()
 snap_1 = pygame.image.load(resource_path('sprites/snapshot.png'))
 tutorial_1 = pygame.image.load(resource_path('sprites/tutorial1.png'))
 
+snap_2 = pygame.image.load(resource_path('sprites/tiksuikoon.png'))
+tutorial_2 = pygame.image.load(resource_path('sprites/tiksututorial.png'))
+
 #Värvikoodid
 RED = (255,0,50)
 DRED = (200,0,30)
@@ -173,9 +176,9 @@ def MänguValik():
         
         #nupud
         gameselect("Tähtajad kukuvad",width/2-300,height/2-125,snap_1, game_aim,clickpos)
-        gameselect("Flappy tiksu",width/2+50,height/2-125,None, game_flappy,clickpos)
+        gameselect("Tiksu õpingud",width/2+50,height/2-125,snap_2, game_flappy,clickpos)
         hoverinfo("Tähtajad kukuvad",width/2-100,height/2+125,width,height,tutorial_1)
-        hoverinfo("Flappy tiksu",width/2+250,height/2+125,width,height)
+        hoverinfo("Tiksu õpingud",width/2+250,height/2+125,width,height, tutorial_2)
         button("Tagasi",25,height - 75,100,50,YELLOW2,WHITE,YELLOW,True,TagasiMenyysse,clickpos)
         
         #uuenda ekraanil toimuvat

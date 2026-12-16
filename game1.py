@@ -126,10 +126,10 @@ def salvesta_skoor(s):
             sisu = loe.readlines()
             rekord = int(sisu[0].strip())
 
-        if s > rekord: #Kui tegemist on uue rekordiga, siis kirjutame selle üle (selle mängu rekord on alati teisel real)
+        if s > rekord: #Kui tegemist on uue rekordiga, siis kirjutame selle üle (selle mängu rekord on alati esimesel real)
             rekord = s
 
-            sisu[0] = str(s)
+            sisu[0] = str(s) + "\n"
             with open(fail, "w") as kirjuta:
                 kirjuta.writelines(sisu)
             return s
@@ -137,7 +137,7 @@ def salvesta_skoor(s):
             return rekord
     else:
         with open(fail, "w") as f:
-            f.write(str(s))
+            f.write(str(s) + "\n")
             f.write("0")
         return s
         
