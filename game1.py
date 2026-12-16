@@ -40,6 +40,7 @@ BLACK = (0,0,0)
 WHITE = (255,255,255)
 GRAY = (192, 192, 192)
 
+#Nende alusel muutub mäng raskemaks
 milestone1 = False
 milestone2 = False
 milestone3 = False
@@ -145,6 +146,7 @@ def salvesta_skoor(s):
 pygame.init()
 #screen = pygame.display.set_mode((1000, 800), pygame.RESIZABLE)
 
+#tagasi menüüsse
 def backtomenu():
     global AimTraining
     global targets
@@ -153,6 +155,7 @@ def backtomenu():
 
 #peafunktsioon
 def AimTraining():
+    #globaalsed muutujad
     global AimTraining
     AimTraining = True
     global targets
@@ -164,12 +167,15 @@ def AimTraining():
     global milestone3
     global milestone4
     
+    #muutujate algväärtustamine
     score = 0
     lives = 3
     milestone1 = False
     milestone2 = False
     milestone3 = False
+    milestone4 = False
     
+    #algsed sihtmärgid
     targets["easy1"] = {"Value": 3, "Speed": 0.2, "Size": [100,60], "Location": [-100,-100], "Color": GREEN2, "HCOLOR": GREEN, "Lifesaver": 0, "Type": "kodutöö"}
     targets["medium1"] = {"Value": 5, "Speed": 0.4, "Size": [76,76], "Location": [-100,-100], "Color": YELLOW2, "HCOLOR": YELLOW, "Lifesaver": 0, "Type": "kt"}
     targets["hard1"] = {"Value": 1, "Speed": 0.3, "Size": [16,16], "Location": [-100,-100], "Color": RED, "HCOLOR": BLACK, "Lifesaver": 1, "Type": "lisa"}
@@ -207,6 +213,7 @@ def AimTraining():
                 targets[target]["Location"][1] += targets[target]["Speed"]
                 x, y = targets[target]["Location"]
                 w, h = targets[target]["Size"]
+                #erinevate objektide erinevad pildid, võimalus lihtsamini teha andes piltidele eraldi muutuja
                 if targets[target]["Type"] == "health":
                     item(x, y, w, h,targets[target]["Color"],targets[target]["HCOLOR"],target,m=clickpos,image=sprite_jook)
                 elif targets[target]["Type"] == "fine":
@@ -228,7 +235,8 @@ def AimTraining():
                     if targets[target]["Lifesaver"] == 0:
                         score -= targets[target]["Value"] * 2
                         lives -= 1
-                    
+            
+            #sihtmärkide lisamine peale mingi tulemuse saavutamist
             if milestone1 == False:
                 if score > 25:
                     milestone1 = True
@@ -251,6 +259,7 @@ def AimTraining():
                     targets["d1"] = {"Value": 0, "Speed": 0.7, "Size": [44,56], "Location": [random.randint(25, screen.get_size()[0] - 50),-100], "Color": DRED, "HCOLOR": BLACK, "Lifesaver": -1, "Type": "fine"}
 
         else:
+            #kui mäng läbi saab
             best = salvesta_skoor(score)
             pygame.draw.rect(screen, GRAY, (width/2-130, height/2 -80, 260, 160))
             CreateText("Mäng läbi", "Verdana", 32, width/2,height/2-50 ,BLACK)

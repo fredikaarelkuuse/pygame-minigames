@@ -77,10 +77,11 @@ def gameselect(name,x,y,img = None, tegevus = None,m = None):
         CreateText("Pilt", "Verdana", 30, x+125 ,y+125 ,WHITE)
     else:
         screen.blit(img,(x+1, y+1))
-#info esimese mängu jaoks
+#info mängu jaoks mängu jaoks
 def hoverinfo(n,x,y,sw,sh, img = None):
     mouse = pygame.mouse.get_pos()
     
+    # kui hiir on küsimärgi kohal, siis joonista ekraani keskele sobiva pildiga kast
     if x+50 > mouse[0] > x and y+50 > mouse[1] > y:
         pygame.draw.rect(screen, PBLUE, (x, y, 50, 50))
         pygame.draw.rect(screen, DGRAY, (sw/2-250, sh/2-175, 500, 275))
