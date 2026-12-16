@@ -8,6 +8,10 @@ from mäng import tiksu
 pygame.init()
 FPS = pygame.time.Clock()
 
+#Pildid
+snap_1 = pygame.image.load(resource_path('sprites/snapshot.png'))
+tutorial_1 = pygame.image.load(resource_path('sprites/tutorial1.png'))
+
 #Värvikoodid
 RED = (255,0,50)
 DRED = (200,0,30)
@@ -58,17 +62,20 @@ def gameselect(name,x,y,img = None, tegevus = None,m = None):
     click = pygame.mouse.get_pressed()
     
     if x+250 > mouse[0] > x and y+250 > mouse[1] > y:
-        pygame.draw.rect(screen, (200,0,200), (x, y, 250, 250))
+        pygame.draw.rect(screen, GREEN2, (x, y, 250, 250))
         
         if m != None and tegevus != None:
             if x+250 > m[0] > x and y+250 > m[1] > y:
                 tegevus()
     else:
-        pygame.draw.rect(screen, (220,20,220), (x, y, 250, 250))
+        pygame.draw.rect(screen, BLACK, (x, y, 250, 250))
+        pygame.draw.rect(screen, OFFWHITE, (x+1, y+1, 248, 248))
     
     CreateText(name, "Verdana", 30, x+125 ,y-20 ,BLACK)
     if img == None:
         CreateText("Pilt", "Verdana", 30, x+125 ,y+125 ,WHITE)
+    else:
+        screen.blit(img,(x+1, y+1))
 #info esimese mängu jaoks
 def hoverinfo(n,x,y,sw,sh, img = None):
     mouse = pygame.mouse.get_pos()
@@ -79,6 +86,9 @@ def hoverinfo(n,x,y,sw,sh, img = None):
         CreateText(n, "Verdana", 28, sw/2 ,sh/2-150 ,BLACK)
         if img == None:
             CreateText("Midagi läks valesti", "Verdana", 28, sw/2 ,sh/2-50 ,BLACK)
+        else:
+            screen.blit(img,(sw/2-240, sh/2-125))
+            
     else:
         pygame.draw.rect(screen, GRAY, (x, y, 50, 50))
     
@@ -162,10 +172,9 @@ def MänguValik():
         mouse = pygame.mouse.get_pos()
         
         #nupud
-        #nimi ajutine
-        gameselect("Täpsusmäng",width/2-300,height/2-125,None, game_aim,clickpos)
+        gameselect("Tähtajad kukuvad",width/2-300,height/2-125,snap_1, game_aim,clickpos)
         gameselect("Flappy tiksu",width/2+50,height/2-125,None, game_flappy,clickpos)
-        hoverinfo("Täpsusmäng",width/2-100,height/2+125,width,height)
+        hoverinfo("Tähtajad kukuvad",width/2-100,height/2+125,width,height,tutorial_1)
         hoverinfo("Flappy tiksu",width/2+250,height/2+125,width,height)
         button("Tagasi",25,height - 75,100,50,YELLOW2,WHITE,YELLOW,True,TagasiMenyysse,clickpos)
         
