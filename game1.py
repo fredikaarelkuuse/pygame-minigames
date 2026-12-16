@@ -40,7 +40,8 @@ milestone2 = False
 milestone3 = False
 milestone4 = False
 
-#sihtmärgid
+#sihtmärgid, oleks saanud klasse kasutada, mis parandaks loetavust, kuid ei näinud praeguse koodi ümber kirjutamiseks erilist vajadust
+#kui tahta lõpmata muutuvaks teha siis oleks vaja klasse kasutada
 targets = {}
 
 #teksti loomine
