@@ -34,8 +34,6 @@ kiire_pildid = [pygame.image.load(resource_path('sprites/tiksumäng/kiire_takist
 
 mängija_pilt = pygame.image.load(resource_path('sprites/tiksumäng/tiksu.png')).convert_alpha()
 
-pygame.display.set_caption("Tiksu Flappy")
-
 ekraan = pygame.display.set_mode((960, 540)) # Ekraani suurus
 laius, pikkus = 960, 540
 

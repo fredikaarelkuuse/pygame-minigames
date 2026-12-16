@@ -7,7 +7,7 @@ from game1 import resource_path
 from mäng import tiksu
 pygame.init()
 FPS = pygame.time.Clock()
-
+pygame.display.set_caption("Pygame minimängud")
 #Pildid
 snap_1 = pygame.image.load(resource_path('sprites/snapshot.png'))
 tutorial_1 = pygame.image.load(resource_path('sprites/tutorial1.png'))
